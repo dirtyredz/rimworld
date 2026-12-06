@@ -25,6 +25,7 @@ $workshop = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\294100'
 $remove = @('jecrell.doorsexpanded', 'weilbyte.snapout', 'rah.rvte', 'unlimitedhugs.allowtool', 'unlimitedhugs.hugslib')
 $addDir = '3524716849'   # Keyz' Allow Utilities
 $after = 'unlimitedhugs.allowtool'
+$anchor = 'vanillaexpanded.vfearchitect'   # followed Allow Tool in the owner's list
 
 try {
   Say "apply.ps1 start (DryRun=$([bool]$DryRun)); log $log"
@@ -73,7 +74,12 @@ try {
       $pos = [Math]::Min([Math]::Max($insertAt, 0), $cur.Count)
       # insertAt counted before removals; place before the node that followed Allow Tool's old slot among survivors
       $ref = $null
-      for ($k = $insertAt + 1; $k -lt $items.Count; $k++) { if ($remove -inotcontains $items[$k].InnerText) { $ref = $items[$k]; break } }
+      if ($insertAt -ge 0) {
+        for ($k = $insertAt + 1; $k -lt $items.Count; $k++) { if ($remove -inotcontains $items[$k].InnerText) { $ref = $items[$k]; break } }
+      } else {
+        # Allow Tool already removed: fall back to the node that followed it (never the top of the list, it needs Harmony first)
+        $ref = $items | Where-Object { $_.InnerText -ieq $anchor } | Select-Object -First 1
+      }
       if ($ref) { $list.InsertBefore($li, $ref) | Out-Null } else { $list.AppendChild($li) | Out-Null }
       Say "Activated $addId before $(if ($ref) { $ref.InnerText } else { 'end of list' })"
     }
