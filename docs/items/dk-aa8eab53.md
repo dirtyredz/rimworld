@@ -2,7 +2,7 @@
 id: dk-aa8eab53
 type: task
 created: 2026-12-06
-status: todo
+status: wip
 since: 2026-12-06
 area:
 priority: P1
