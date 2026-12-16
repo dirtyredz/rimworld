@@ -74,7 +74,7 @@ function Get-RemotePrefsSize {
   $prefs = '~\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config\Prefs.xml'
   $xml = (& ssh @sshOpts build-host "Get-Content '$prefs' -Raw") -join "`n"
   if ($LASTEXITCODE -ne 0) { throw "could not read $prefs on build-host" }
-  $w = [regex]::Match($xml, '<ScreenWidth>(\d+)</ScreenWidth>').Groups[1].Value
-  $h = [regex]::Match($xml, '<ScreenHeight>(\d+)</ScreenHeight>').Groups[1].Value
+  $w = [regex]::Match($xml, '(?i)<ScreenWidth>(\d+)</ScreenWidth>').Groups[1].Value
+  $h = [regex]::Match($xml, '(?i)<ScreenHeight>(\d+)</ScreenHeight>').Groups[1].Value
   "${w}x${h}"
 }
