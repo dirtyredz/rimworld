@@ -31,6 +31,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not $EvidenceDir) { $EvidenceDir = Join-Path $repo '.tmp\build-host-test' }
+$EvidenceDir = [IO.Path]::GetFullPath($(if ([IO.Path]::IsPathRooted($EvidenceDir)) { $EvidenceDir } else { Join-Path $PWD.Path $EvidenceDir }))
 $logFile = Join-Path $EvidenceDir 'desk.log'
 if (-not $DryRun) { New-Item -ItemType Directory -Force $EvidenceDir | Out-Null }
 . (Join-Path $PSScriptRoot 'desk-lib.ps1')
