@@ -2,7 +2,7 @@
 id: dk-e0a99c2e
 type: task
 created: 2026-12-16
-status: todo
+status: dropped
 since: 2026-12-16
 area: layered-loadouts
 priority: P2
@@ -27,3 +27,7 @@ Run 5: still not checked; needs a pawn selected in game; debug spawn tool stayed
 ### 2026-12-16T21:33:28.578Z · open · agent
 
 build-host run 2026-12-16 (evidence .tmp/build-host-test/s17-s24.png): vanilla outfit selector still PRESENT in inspect pane (grey 'Anything' bar; click does nothing). Assign column is removed. Acceptance not met.
+
+### 2026-12-16T21:43:13.329Z · open · agent
+
+Closed as not-a-bug: the two grey bars in the inspect pane are the pawn's current schedule hour ('Anything', InspectPaneFiller.DrawTimetableSetting) and the allowed-area bar ('Unrestricted'); no inspect-pane code reads pawn.outfits. Apparel-policy dialog is only reachable via the removed Assign column.
