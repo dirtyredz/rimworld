@@ -12,7 +12,7 @@ RimWorld setup tracker (docs plus owner-approved automation in scripts/mods/): t
   - `test.ps1` — deploy/activate/undo checks on copies of the live ModsConfig.xml (never the live file).
 - `mods/<ModName>/` — owner-authored RimWorld mods, each its own git repo; `mods/` is gitignored here (Grounded pattern). First: `mods/LayeredLoadouts/` (Layered Loadouts, fork of Compositable Loadouts, LGPL-3.0).
 - `docs/plans/` — plans (e.g. `loadout-mod-research.md`, `loadout-fork.md`).
-- `.tmp/mockups/v2` — owner-approved UI mockups for the mod.
+- `docs/mockups/layered-loadouts-v2` — owner-approved UI mockups for the mod.
 - `.tmp/` — scratch (gitignored): raw research, `mods.csv`, audit build script; script output in `build/`, `dist/`, `backups/`, `logs/`, `test/`.
 
 Last full review: none.
