@@ -9,3 +9,6 @@
 - Heavy jobs (builds, game launches) run one at a time and only in a quiet window; the lead owns game launch/close.
 - `deploy.ps1` refuses while RimWorld runs (`-DryRun` only warns).
 - `.structure-review-pending` was tracked in the mod repo by mistake; leave it alone until the owner cleans it up.
+- build-host desk testing (`scripts/build-host/desk.ps1`; lease via build-host-mcp `desk-session.ps1`): screenshot needs `inline=true` to return the PNG. The game window must be 1024x768: set `ScreenWidth`/`ScreenHeight` in build-host's RimWorld `Prefs.xml` with the game closed (`desk.ps1 -Verb check-prefs` reads it).
+- Dismiss startup dialogs before testing: NVIDIA "Download latest driver" -> Ignore; the "1.5 to 1.7" update notice -> OK. Send `/` literally (`-Verb key -Key /`) for the debug menu. Kill the on-screen keyboard if it covers the game (`-Verb kill-osk`: `Stop-Process -Name osk,TabTip -Force`).
+- Launch the game on build-host with a one-shot scheduled task as `build-host\maintainer` (Interactive) whose working directory is the RimWorld folder; `desk-session.ps1 -GameExe` rejects paths with spaces. `Player.log` is in the game's `Logs\` folder on build-host.
