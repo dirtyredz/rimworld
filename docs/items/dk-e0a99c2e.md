@@ -23,3 +23,7 @@ Acceptance: pawn inspect pane no longer shows the vanilla outfit/policy entry (o
 ### 2026-12-16T20:45:00.476Z · open · owner
 
 Run 5: still not checked; needs a pawn selected in game; debug spawn tool stayed armed and swallowed portrait clicks.
+
+### 2026-12-16T21:33:28.578Z · open · agent
+
+build-host run 2026-12-16 (evidence .tmp/build-host-test/s17-s24.png): vanilla outfit selector still PRESENT in inspect pane (grey 'Anything' bar; click does nothing). Assign column is removed. Acceptance not met.
