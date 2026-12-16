@@ -1,6 +1,6 @@
 # Layered Loadouts — fork plan (Compositable Loadouts fork)
 
-Status: PLAN, awaiting owner OK. Planned by Astra (high), trimmed by plan-trimmer, scope chosen by the rimworld lead 2026-12-16. No building before owner OK.
+Status: APPROVED by owner 2026-12-16 ("Approve the Layered Loadouts plan, but pull the CL loadout import (S9) into scope so my existing loadouts carry over. Build it.") Slice order S1-S7 then S9. Dwell stays deferred.
 
 ## Chosen scope
 Build only this; everything below the line ("Full draft") is reference. No Owner-asks row is narrowed or dropped (rows 1-4 kept; row 4's S9 clause is conditional, "if S9 ships").
@@ -16,7 +16,7 @@ Build only this; everything below the line ("Full draft") is reference. No Owner
 | S7 integrated session: small fixture (2-3 colonists, restrictive policy), V1 policy absent + parka worn, V2 Acolyte+Cold, ColdSnap, recovery, V3 multiple manual states, panic, save/reload; read the log | KEPT (lite) | Evidence. No CL baseline run (capability absent is the baseline) except V1 if the validator needs it; no 12-colonist fixture/DPI/screenshot sweep |
 | Pure tests: TemperatureBand, Activation, PawnStates (incl. panic), persistence round trip, PolicyPatch IL anchors, light Package | KEPT | Fast gate |
 | Docs: mod README/CLAUDE/STRUCTURE; parent STRUCTURE/DECISIONS/GOTCHAS/FEATURES/ROADMAP | KEPT (short) | RELEASING/TOOLS/TESTING/AGENTS/CHANGELOG, S8: deferred |
-| S9 one-way CL import | DEFERRED (Docket) | Row 4 clause is conditional; Nomi's states can be recreated by hand |
+| S9 one-way CL import | IN SCOPE (owner 2026-12-16: "pull the CL loadout import (S9) into scope so my existing loadouts carry over") | Existing Acolyte/Soldier/Winter/Standard/Medicine tags and states must carry over; slice runs last, after S7 |
 | Structural extractions (StateCatalog, PanicMode, ApparelSelection, ...) | DEFERRED, split on contact | Extract only where a file would pass ~800 lines (the overview file likely) |
 | Minimum dwell, temp settings UI, caravan snapshots, prosthetic gating, unresolved-ref UI, duplicate-name rejection | DEFERRED | No real failure yet (prototype-first) |
 
