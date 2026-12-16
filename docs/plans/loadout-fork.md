@@ -20,6 +20,8 @@ Build only this; everything below the line ("Full draft") is reference. No Owner
 | Structural extractions (StateCatalog, PanicMode, ApparelSelection, ...) | DEFERRED, split on contact | Extract only where a file would pass ~800 lines (the overview file likely) |
 | Minimum dwell, temp settings UI, caravan snapshots, prosthetic gating, unresolved-ref UI, duplicate-name rejection | DEFERRED | No real failure yet (prototype-first) |
 
+UI direction (owner 2026-12-16, "Good direction"): S6 follows the v2 mockups at .tmp/mockups/v2/index.html (one cohesive redesign, 38 pages, style guide); unverified-from-source screens flagged in its coverage table. Still scoped to the Chosen-scope S6 set above; the broader redesign is a follow-up after S7+S9.
+
 Slice order: S1 -> S2 -> S3 -> S4 -> S5 -> S6 -> S7 (S3+S4 can share a dev; one heavy job at a time; game launches only in S5 smoke and S7, lead owns launch/close).
 
 Open owner questions (assumed answers in full draft Open questions): (1) working name "Layered Loadouts"; (2) include minimum-dwell now or wait for a real flip-flop (default: wait); (3) default thresholds Cold 5/12C, Hot 30/24C.
