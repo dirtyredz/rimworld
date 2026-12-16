@@ -4,3 +4,8 @@
 - HugsLib unofficial fork shares the original packageId; never run both.
 - Never drop a mod as "redundant" without checking the replacement has the same defs (Doors Expanded has double doors; More Door Variants does not, 2026-12-07).
 - ModsConfig.xml can hold the same packageId twice with different case (keyz182.KeyzAllowUtilities); it throws a duplicate-key error on the Mods page. Colonist bar visibility is a per-save toggle (bottom-right icon row), not in Prefs.xml.
+- 1.7 game assemblies (`Assembly-CSharp.dll`, `UnityStubs.dll`) sit in the game root, not `RimWorldWin64_Data\Managed\`. Decompiling the 1.7 DLL needs ilspycmd 9.1 (older versions fail).
+- Only .NET SDK 8 is installed; mods target net8.0 and reference the .NET 10 ref pack (restore downloads it).
+- Heavy jobs (builds, game launches) run one at a time and only in a quiet window; the lead owns game launch/close.
+- `deploy.ps1` refuses while RimWorld runs (`-DryRun` only warns).
+- `.structure-review-pending` was tracked in the mod repo by mistake; leave it alone until the owner cleans it up.

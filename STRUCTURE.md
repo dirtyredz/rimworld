@@ -10,8 +10,9 @@ RimWorld setup tracker (docs plus owner-approved automation in scripts/mods/): t
   - `build.ps1 [-Mod LayeredLoadouts] [-ModDir <path>]` — Release build into `.tmp/build/<Mod>`, staged package in `.tmp/dist/<Mod>`, read back. From a worktree it finds `mods/` in the main checkout.
   - `deploy.ps1 [-Activate] [-Undo]` — install the staged package into `RimWorld\Mods\<Mod>`; `-Activate` swaps CL for the fork in ModsConfig.xml; `-Undo` restores from `.tmp/backups/<stamp>`. Refuses while the game runs.
   - `test.ps1` — deploy/activate/undo checks on copies of the live ModsConfig.xml (never the live file).
-- `mods/<ModName>/` — owner-authored RimWorld mods, each its own git repo; `mods/` is gitignored here (Grounded pattern). First: `mods/LayeredLoadouts/`.
+- `mods/<ModName>/` — owner-authored RimWorld mods, each its own git repo; `mods/` is gitignored here (Grounded pattern). First: `mods/LayeredLoadouts/` (Layered Loadouts, fork of Compositable Loadouts, LGPL-3.0).
 - `docs/plans/` — plans (e.g. `loadout-mod-research.md`, `loadout-fork.md`).
+- `.tmp/mockups/v2` — owner-approved UI mockups for the mod.
 - `.tmp/` — scratch (gitignored): raw research, `mods.csv`, audit build script; script output in `build/`, `dist/`, `backups/`, `logs/`, `test/`.
 
 Last full review: none.
