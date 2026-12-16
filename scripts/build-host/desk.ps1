@@ -47,6 +47,7 @@ function Complete-Step([string]$tool, $toolArgs) {
 }
 
 try {
+  if ($Name) { $null = Get-ShotPath $Name }
   Say "begin $Verb$(if ($DryRun) { ' (dry run)' })"
   switch ($Verb) {
     'tunnel-start' { Start-Tunnel }

@@ -60,12 +60,21 @@ function Invoke-DeskTool([string]$name, $toolArgs = @{}) {
   Invoke-Desk 'tools/call' @{ name = $name; arguments = $toolArgs }
 }
 
+function Get-ShotPath([string]$name) {
+  $leaf = [IO.Path]::GetFileName($name)
+  if (-not $leaf -or $leaf -ne $name -or $leaf.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw "-Name must be a plain file name, got '$name'" }
+  $root = [IO.Path]::GetFullPath($EvidenceDir).TrimEnd('\') + '\'
+  $path = [IO.Path]::GetFullPath((Join-Path $EvidenceDir "$leaf.png"))
+  if (-not $path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { throw "screenshot path escapes the evidence dir: $path" }
+  $path
+}
+
 function Save-Shot([string]$name) {
+  $path = Get-ShotPath $name
   # inline=true is required, otherwise the PNG is not returned in the response.
   $r = Invoke-DeskTool 'screenshot' @{ inline = $true }
   $img = $r.result.content | Where-Object { $_.type -eq 'image' } | Select-Object -First 1
   if (-not $img) { throw "screenshot returned no image: $($r | ConvertTo-Json -Depth 6 -Compress)" }
-  $path = Join-Path $EvidenceDir "$name.png"
   [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($img.data))
   Say "screenshot: $path"
 }
