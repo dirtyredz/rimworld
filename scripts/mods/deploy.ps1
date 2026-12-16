@@ -14,8 +14,9 @@
      with the staged packageId, or appends it after its dependencies when CL is absent. Rejects duplicate entries or
      CL + fork together. Writes a temp file, validates it, then atomically replaces ModsConfig.xml.
   On a failure after writes, restores from the backup.
-  -Undo: restores ModsConfig.xml and the prior installed copy from the latest (or -BackupDir) backup; refuses if
-  ModsConfig.xml changed since that deployment.
+  -Undo: validates the backup (-DryRun runs the same checks), then restores the prior install and ModsConfig.xml from
+  the latest backup for this -Mod and destination (or -BackupDir). Refuses if ModsConfig.xml changed or the installed
+  package is no longer the one that deployment installed (deployed DLL hash recorded in deploy.json).
   Never touches Steam, Workshop content, subscriptions or saves. Runs from anywhere.
   Log: <repo>\.tmp\logs\deploy-<stamp>.log. Ends OK or FAILED.
 .PARAMETER Mod         Mod name (folder under dist and Mods). Default LayeredLoadouts.
@@ -90,21 +91,51 @@ function Write-ConfigAtomic($xml, $forkId) {
   [IO.File]::Replace($tmp, $ConfigPath, [NullString]::Value)
 }
 
-function Restore-Backup($bdir) {
-  $rec = Get-Content (Join-Path $bdir 'deploy.json') -Raw | ConvertFrom-Json
+function Read-Record($bdir) {
+  $p = Join-Path $bdir 'deploy.json'
+  if (-not (Test-Path $p)) { throw "No deploy.json in $bdir" }
+  Get-Content $p -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+function Write-Record($bdir, $rec) {
+  [IO.File]::WriteAllText((Join-Path $bdir 'deploy.json'), ($rec | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# Integrity of a backup alone (changes nothing): config backup hash, prior install present and matching.
+function Test-Backup($bdir) {
+  $rec = Read-Record $bdir
   $cfgBak = Join-Path $bdir 'ModsConfig.xml'
+  if (-not (Test-Path $cfgBak)) { throw "Backup $bdir has no ModsConfig.xml" }
   if ((Get-Sha $cfgBak) -ne $rec.ConfigSha) { throw "Backup ModsConfig.xml in $bdir does not match its recorded hash" }
-  $tmp = "$($rec.ConfigPath).deploy-tmp"
-  Copy-Item $cfgBak $tmp -Force
-  [IO.File]::Replace($tmp, $rec.ConfigPath, [NullString]::Value)
-  Say "Restored $($rec.ConfigPath)"
-  if (Test-Path $rec.Dest) { Remove-Item $rec.Dest -Recurse -Force }
   if ($rec.HadPrior) {
-    Copy-Item (Join-Path $bdir 'prior') $rec.Dest -Recurse
-    $t = Get-Tree $rec.Dest
-    if ($t.Count -ne $rec.PriorCount -or $t.Bytes -ne $rec.PriorBytes) { throw "Restored install $($rec.Dest) does not match the backup" }
-    Say "Restored prior install $($rec.Dest)"
-  } else { Say "Removed $($rec.Dest) (no prior install)" }
+    $prior = Join-Path $bdir 'prior'
+    if (-not (Test-Path $prior)) { throw "Backup $bdir is missing its prior install copy" }
+    if (-not (Test-Path (Join-Path $prior 'About\About.xml'))) { throw "Backup prior install in $bdir has no About\About.xml" }
+    $t = Get-Tree $prior
+    if ($t.Count -ne $rec.PriorCount -or $t.Bytes -ne $rec.PriorBytes) { throw "Backup prior install in $bdir does not match its record (count/bytes)" }
+  }
+  $rec
+}
+
+# Validates the backup first, then restores the package, then the config; each step is attempted and all failures reported.
+function Restore-Backup($bdir) {
+  $rec = Test-Backup $bdir
+  $errs = @()
+  try {
+    if (Test-Path $rec.Dest) { Remove-Item $rec.Dest -Recurse -Force }
+    if ($rec.HadPrior) {
+      Copy-Item (Join-Path $bdir 'prior') $rec.Dest -Recurse
+      $t = Get-Tree $rec.Dest
+      if ($t.Count -ne $rec.PriorCount -or $t.Bytes -ne $rec.PriorBytes) { throw "Restored install $($rec.Dest) does not match the backup" }
+      Say "Restored prior install $($rec.Dest)"
+    } else { Say "Removed $($rec.Dest) (no prior install)" }
+  } catch { $errs += "package: $($_.Exception.Message)" }
+  try {
+    $tmp = "$($rec.ConfigPath).deploy-tmp"
+    Copy-Item (Join-Path $bdir 'ModsConfig.xml') $tmp -Force
+    [IO.File]::Replace($tmp, $rec.ConfigPath, [NullString]::Value)
+    Say "Restored $($rec.ConfigPath)"
+  } catch { $errs += "config: $($_.Exception.Message)" }
+  if ($errs) { throw ('Restore incomplete: ' + ($errs -join '; ')) }
 }
 
 $wroteBackup = $null
@@ -115,14 +146,22 @@ try {
 
   if ($Undo) {
     if (-not $BackupDir) {
-      $BackupDir = Get-ChildItem $BackupRoot -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName 'deploy.json') } |
-        Sort-Object Name | Select-Object -Last 1 -ExpandProperty FullName
+      $BackupDir = Get-ChildItem $BackupRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Where-Object {
+        try {
+          $r = Read-Record $_.FullName
+          ($r.Dest -ieq $dest) -and ($r.ConfigPath -ieq $ConfigPath) -and ((-not $r.Mod) -or ($r.Mod -ieq $Mod))
+        } catch { $false }
+      } | Select-Object -First 1 -ExpandProperty FullName
     }
-    if (-not $BackupDir) { throw "No deploy backup found under $BackupRoot" }
-    $rec = Get-Content (Join-Path $BackupDir 'deploy.json') -Raw | ConvertFrom-Json
+    if (-not $BackupDir) { throw "No deploy backup for $Mod at $dest found under $BackupRoot" }
+    $rec = Test-Backup $BackupDir
     if ($rec.ConfigPath -ine $ConfigPath) { throw "Backup $BackupDir is for $($rec.ConfigPath), not $ConfigPath" }
+    if ($rec.Dest -ine $dest -or ($rec.Mod -and $rec.Mod -ine $Mod)) { throw "Backup $BackupDir is for $($rec.Dest), not $dest ($Mod)" }
     if ((Get-Sha $ConfigPath) -ne $rec.ConfigShaAfter) { throw 'ModsConfig.xml changed since that deployment; refusing to overwrite it. Restore by hand from the backup if intended.' }
-    if ($DryRun) { Say "DRY: would restore ModsConfig.xml and $($rec.Dest) from $BackupDir"; Say 'OK'; exit 0 }
+    if (-not $rec.DeployedDllSha) { throw "Backup $BackupDir has no deployed package hash; refusing. Restore by hand if intended." }
+    $curDll = Join-Path $dest "1.7\Assemblies\$Mod.dll"
+    if (-not (Test-Path $curDll) -or (Get-Sha $curDll) -ne $rec.DeployedDllSha) { throw "The installed package at $dest is not the one that deployment installed (a later deploy or edit); refusing to undo. Restore by hand from the backup if intended." }
+    if ($DryRun) { Say "DRY: backup checks passed; would restore the package at $($rec.Dest) and ModsConfig.xml from $BackupDir"; Say 'OK'; exit 0 }
     Restore-Backup $BackupDir
     Say 'OK'
     exit 0
@@ -172,7 +211,9 @@ try {
     }
   }
 
-  $bdir = Join-Path $BackupRoot $stamp
+  $bstamp = '{0:yyyyMMdd-HHmmss-fff}' -f (Get-Date)
+  $bdir = Join-Path $BackupRoot $bstamp
+  for ($n = 1; Test-Path $bdir; $n++) { $bdir = Join-Path $BackupRoot "$bstamp-$n" }
   if ($DryRun) {
     Say "DRY: would back up $ConfigPath$(if ($hadPrior) { " and $dest" }) to $bdir"
     Say "DRY: would copy $DistDir to $dest"
@@ -182,18 +223,18 @@ try {
   }
 
   # Backup and verify before any write.
-  New-Item -ItemType Directory -Force $bdir | Out-Null
+  New-Item -ItemType Directory $bdir | Out-Null
   Copy-Item $ConfigPath (Join-Path $bdir 'ModsConfig.xml')
   $cfgSha = Get-Sha $ConfigPath
   if ((Get-Sha (Join-Path $bdir 'ModsConfig.xml')) -ne $cfgSha) { throw 'ModsConfig.xml backup hash mismatch' }
-  $rec = [ordered]@{ ConfigPath = $ConfigPath; ConfigSha = $cfgSha; ConfigShaAfter = $cfgSha; Dest = $dest; HadPrior = $hadPrior; PriorCount = 0; PriorBytes = 0 }
+  $rec = [ordered]@{ Mod = $Mod; DeployedDllSha = $dllSha; ConfigPath = $ConfigPath; ConfigSha = $cfgSha; ConfigShaAfter = $cfgSha; Dest = $dest; HadPrior = $hadPrior; PriorCount = 0; PriorBytes = 0 }
   if ($hadPrior) {
     Copy-Item $dest (Join-Path $bdir 'prior') -Recurse
     $a = Get-Tree $dest; $b = Get-Tree (Join-Path $bdir 'prior')
     if ($a.Count -ne $b.Count -or $a.Bytes -ne $b.Bytes) { throw 'Prior install backup does not match (count/bytes)' }
     $rec.PriorCount = $a.Count; $rec.PriorBytes = $a.Bytes
   }
-  $rec | ConvertTo-Json | Set-Content (Join-Path $bdir 'deploy.json') -Encoding ascii
+  Write-Record $bdir $rec
   $wroteBackup = $bdir
   Say "Backed up to $bdir (config sha256 $cfgSha$(if ($hadPrior) { ", prior $($rec.PriorCount) files" }))"
 
@@ -208,14 +249,15 @@ try {
     Say "ModsConfig.xml: $configChange"
   }
   $rec.ConfigShaAfter = Get-Sha $ConfigPath
-  $rec | ConvertTo-Json | Set-Content (Join-Path $bdir 'deploy.json') -Encoding ascii
+  Write-Record $bdir $rec
   Say "Undo with: deploy.ps1 -Undo -BackupDir $bdir$(if ($ConfigPath -ine $liveConfig) { " -ConfigPath $ConfigPath" })"
   Say 'OK'
   exit 0
 } catch {
-  Say "FAILED: $($_.Exception.Message)"
+  $failMsg = $_.Exception.Message
+  try { Say "FAILED: $failMsg" } catch { Write-Host "FAILED: $failMsg" }
   if ($wroteBackup) {
-    try { Restore-Backup $wroteBackup } catch { Say "Rollback FAILED: $($_.Exception.Message); restore by hand from $wroteBackup" }
+    try { Restore-Backup $wroteBackup } catch { $rb = $_.Exception.Message; try { Say "Rollback FAILED: $rb; restore by hand from $wroteBackup" } catch { Write-Host "Rollback FAILED: $rb" } }
   }
   exit 1
 }

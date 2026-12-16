@@ -36,11 +36,15 @@ function New-Case($name, [scriptblock]$editConfig) {
   New-Item -ItemType Directory -Force (Join-Path $d 'Mods'), (Join-Path $d 'backups') | Out-Null
   $cfg = Join-Path $d 'ModsConfig.xml'
   Copy-Item $liveConfig $cfg
-  if ($editConfig) {
-    $x = New-Object System.Xml.XmlDocument; $x.PreserveWhitespace = $true; $x.Load($cfg)
-    & $editConfig $x
-    $x.Save($cfg)
+  $x = New-Object System.Xml.XmlDocument; $x.PreserveWhitespace = $true; $x.Load($cfg)
+  # The live config may already have the fork active; the copy always starts from the CL-active baseline.
+  $nodes = @($x.SelectNodes('//activeMods/li'))
+  if (-not ($nodes | Where-Object { $_.InnerText -ieq $clId })) {
+    $f = $nodes | Where-Object { $_.InnerText -ieq $forkId } | Select-Object -First 1
+    if ($f) { $f.InnerText = 'Wiri.compositableloadouts' }
   }
+  if ($editConfig) { & $editConfig $x }
+  $x.Save($cfg)
   $d
 }
 function Run-Deploy($d, [string[]]$extra) {
@@ -107,11 +111,10 @@ try {
 
   Say 'Case: redeploy over a prior install, undo restores it'
   $d = New-Case 'prior' $null
-  $cfg = Join-Path $d 'ModsConfig.xml'
+  $cfg = Join-Path $d 'ModsConfig.xml'; $liveIds = Ids $cfg
   Check ((Run-Deploy $d @()) -eq 0) 'first deploy (no activate)'
   $marker = Join-Path $d 'Mods\LayeredLoadouts\prior-marker.txt'
   'prior' | Set-Content $marker -Encoding ascii
-  Start-Sleep -Seconds 1   # distinct backup stamp
   Check ((Run-Deploy $d @('-Activate')) -eq 0) 'second deploy -Activate'
   Check (-not (Test-Path $marker)) 'prior install replaced'
   Check ((Run-Deploy $d @('-Undo')) -eq 0) 'undo exits 0'
@@ -124,6 +127,36 @@ try {
   Add-Content $cfg '<!-- changed -->' -Encoding ascii
   $drifted = Sha $cfg
   Check ((Run-Deploy $d @('-Undo')) -ne 0 -and (Sha $cfg) -eq $drifted) 'undo refuses and leaves config alone'
+
+  Say 'Case: undo for another -Mod does not touch this install'
+  $d = New-Case 'othermod' $null
+  $cfg = Join-Path $d 'ModsConfig.xml'
+  Check ((Run-Deploy $d @('-Activate')) -eq 0) 'deploy -Activate exits 0'
+  $afterDeploy = Sha $cfg
+  Check ((Run-Deploy $d @('-Undo', '-Mod', 'OtherMod')) -ne 0) 'undo -Mod OtherMod refuses'
+  Check ((Test-Path (Join-Path $d 'Mods\LayeredLoadouts\About\About.xml')) -and (Sha $cfg) -eq $afterDeploy) 'install and config untouched'
+
+  Say 'Case: undo refuses a damaged backup before changing anything'
+  $d = New-Case 'badbackup' $null
+  $cfg = Join-Path $d 'ModsConfig.xml'
+  Check ((Run-Deploy $d @()) -eq 0) 'first deploy'
+  Check ((Run-Deploy $d @('-Activate')) -eq 0) 'second deploy -Activate'
+  $afterDeploy = Sha $cfg
+  $newest = Get-ChildItem (Join-Path $d 'backups') -Directory | Sort-Object Name | Select-Object -Last 1
+  Remove-Item (Join-Path $newest.FullName 'prior') -Recurse -Force
+  Check ((Run-Deploy $d @('-Undo', '-DryRun')) -ne 0) 'undo -DryRun refuses'
+  Check ((Run-Deploy $d @('-Undo')) -ne 0) 'undo refuses'
+  Check ((Test-Path (Join-Path $d 'Mods\LayeredLoadouts\About\About.xml')) -and (Sha $cfg) -eq $afterDeploy) 'install and config untouched'
+
+  Say 'Case: undo refuses when the installed package is not the deployed one'
+  $d = New-Case 'newerinstall' $null
+  $cfg = Join-Path $d 'ModsConfig.xml'; $orig = Sha $cfg
+  Check ((Run-Deploy $d @()) -eq 0) 'deploy (no activate)'
+  $installedDll = Join-Path $d 'Mods\LayeredLoadouts\1.7\Assemblies\LayeredLoadouts.dll'
+  [IO.File]::WriteAllBytes($installedDll, [byte[]](5..70))
+  $newer = Sha $installedDll
+  Check ((Run-Deploy $d @('-Undo')) -ne 0) 'undo refuses'
+  Check ((Test-Path $installedDll) -and (Sha $installedDll) -eq $newer -and (Sha $cfg) -eq $orig) 'newer install left alone'
 
   Check ((Sha $liveConfig) -eq $liveSha) 'live ModsConfig.xml untouched'
   if ($failures) { throw "$failures check(s) failed" }
