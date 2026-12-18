@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assign</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.win { width:min(960px,98vw); background:#171b1e }
+.grid { display:grid; grid-template-columns:165px 1fr 310px; gap:5px; align-items:center }
+.headings { text-align:center; padding-bottom:6px; border-bottom:1px solid #63645c }
+.headings span:nth-child(4) { text-align:left; padding-left:10px }
+.person { padding:2px 0; border-bottom:1px solid #353736 }
+.person:nth-child(even) { background:#ffffff08 }
+.person .btn { min-height:28px; padding:2px 7px }
+.person .line { gap:5px; position:relative }
+.person .edit { width:50px }
+.person .name { padding-left:8px; gap:9px }
+.person .name svg:last-child { margin-left:auto }
+.menu { position:absolute; top:29px; left:0; width:255px; z-index:2; padding:4px; box-shadow:0 8px 16px #000b; border-color:#a6987c }
+.menu .row { padding:6px 9px }
+.menu .row:hover { background:#55432e }
+.paint .drop { outline:2px solid #ffce78; background:#946934 }
+.paint .drop::after { position:absolute; content:""; height:36px; right:92px; top:0; border-left:2px solid #ffe29b }
+.paint.start .drop::after { height:22px; top:14px; border-top:5px solid #ffe29b; width:5px; right:87px }
+.paint.finish .drop::after { height:14px; top:0 }
+.paint.finish .drop::before { position:absolute; content:"▼"; color:#ffe29b; right:85px; top:6px }
+.hint { padding:10px 0 0; font-size:14px; color:#c8c4b8 }
+</style>
+</head>
+<body>
+<main>
+<section class="win">
+  <div class="head"><h1>Assign</h1><span class="dim">16 pawns</span><span class="close end">×</span></div>
+  <div class="grid headings">
+    <span></span><div class="btn on">Edit Loadout States</div><a href="manager.html" class="btn on">Manage Loadouts</a>
+    <span>Pawn</span><span>States　↕</span><span>Loadout　↕</span>
+  </div>
+  <div id="pawns"></div>
+  <div class="hint line"><b>↧　Paint Standard kit</b> Drag down the Loadout column. Each pawn keeps their own states.</div>
+</section>
+</main>
+<footer>Edit opens the pawn picker. Right-click a named loadout to manage it.</footer>
+<script src="icons.js"></script>
+<script src="gallery.js"></script>
+<script>
+const names=['Carey','Dan','Sam','Chewy','Rek','Mar','Snowy','Tiffy','Kazroy','Uya','Glass','Red','Moss','Kit','Lee','Ash']
+const assignments=[1,0,0,2,3,1,0,3,0,0,0,3,0,2,0,3]
+const kits=['Standard kit','Field medic','Night watch','Custom']
+const menu=`<div class="inset menu">
+  <a class="row" href="custom.html">Custom</a>
+  <a class="row pick" href="pawn-picker.html"><b>✓　Standard kit</b><span class="end">5 tags</span></a>
+  <div class="row">Field medic<span class="end">4 tags</span></div>
+  <div class="row">Night watch<span class="end">3 tags</span></div>
+  <a class="row gold" href="manager.html">Manage Loadouts…</a>
+</div>`
+document.querySelector('#pawns').innerHTML=names.map((name,i)=>{
+  const state=i===0?'Acolyte':i===1?'Soldier + High Archist + Slave':[11,15].includes(i)?'Slave':'Standard'
+  const paint=i===8?'paint start':i===9?'paint':i===10?'paint finish':''
+  return `<div class="grid person">
+    <div class="line name">${icon('dan',26)}${name}${icon('med')}</div>
+    <div class="line">${icon('copy')}${icon('paste')}<span class="btn on drop grow">${state}<small>▾</small></span></div>
+    <div class="line ${paint}">
+      <a href="pawn-picker.html" class="btn on grow drop">${kits[assignments[i]]}<small>▾</small></a>
+      <a class="btn on edit" href="pawn-picker.html">Edit</a>${i===1?menu:''}
+    </div>
+  </div>`
+}).join('')
+</script>
+</body>
+</html>

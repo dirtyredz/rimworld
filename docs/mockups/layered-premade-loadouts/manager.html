@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared loadouts</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.manager { width:900px; height:660px; display:flex; flex-direction:column }
+.panes { flex:1; display:grid; grid-template-columns:260px 1fr; gap:18px; padding-top:7px }
+.library,.draft,aside,.win:not(.manager) { display:flex; flex-direction:column; gap:12px }
+.library { border-right:1px solid #53554f; padding-right:14px }
+.library .row { min-height:46px }
+.draft h3,.library h3 { margin:0 }
+.draft h3 { padding:0; border:0 }
+.draft .items { margin:0 0 0 auto; width:205px }
+.danger { color:#ffb09a; background:#522f26; border-color:#976048 }
+details { position:relative; cursor:pointer }
+details div { position:absolute; z-index:1; width:100%; top:24px }
+aside { gap:20px; width:338px }
+aside .win:target { border-color:#ffce78 }
+aside p { line-height:1.4 }
+@media (max-width:1310px), (min-height:990px) and (min-width:1550px) and (max-width:1610px) {
+  aside { position:absolute; width:auto }
+  aside .win:not(:target) { display:none }
+  aside .win:target { display:flex; width:338px; box-shadow:0 0 0 100vw #0009 }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="win manager" id="manager">
+  <div class="head"><h1>Manage Loadouts</h1><a class="close end" href="assign.html">×</a></div>
+  <div class="panes">
+    <div class="library">
+      <h3>Named loadouts</h3>
+      <div class="inset grow">
+        <div class="row pick"><b>Standard kit</b><span class="end">8 pawns</span></div>
+        <div class="row">Field medic<span class="end">2 pawns</span></div>
+        <div class="row">Night watch<span class="end">2 pawns</span></div>
+      </div>
+      <div class="tabs"><span class="btn">New</span><a href="#source" class="btn">From pawn</a></div>
+      <a href="#delete" class="btn danger">Delete Standard kit…</a>
+    </div>
+    <div class="draft">
+      <div class="line"><label for="name">Name</label><input id="name" class="field grow" value="Standard kit"><label class="btn" for="name">Rename</label></div>
+      <details><summary class="gold">Used by 8 pawns</summary><div class="inset">Dan, Sam, Snowy, Kazroy, Uya, Glass, Moss, Lee</div></details>
+      <div class="note">▲　Saving changes updates Standard kit for all 8 linked pawns.</div>
+      <div class="line"><h3>Applied tags (priority high to low)</h3><span class="btn on end">Add Tag</span></div>
+      <div class="tags"></div>
+      <div class="line dim" id="legend">Editing a tag’s items affects every use of that tag.</div>
+      <div class="tabs"><a href="pawn-picker.html" class="btn">Cancel</a><a href="pawn-picker.html" class="btn on">Save</a></div>
+    </div>
+  </div>
+</section>
+<aside>
+  <section class="win" id="source">
+    <div class="head"><h2>From pawn</h2><a class="close end" href="#manager">×</a></div>
+    <p>Copy a pawn’s tags and conditions into a new loadout. Their assignment stays the same.</p>
+    <div class="inset">
+      <div class="row">Carey<span class="end dim">Field medic</span></div>
+      <div class="row">Dan<span class="end dim">Standard kit</span></div>
+      <div class="row pick"><b>✓　Rek</b><span class="end">Custom</span></div>
+      <div class="row">Snowy<span class="end dim">Standard kit</span></div>
+    </div>
+    <div class="tabs"><a href="#manager" class="btn">Cancel</a><a href="#manager" class="btn on">Copy from Rek</a></div>
+  </section>
+  <section class="win" id="delete">
+    <div class="head"><h2>Delete Standard kit?</h2><a class="close end" href="#manager">×</a></div>
+    <p>All <b>8 linked pawns</b> will switch to Custom. Each gets an independent copy of the current tags and conditions.</p>
+    <div class="note">▲　This replaces the saved Custom tags for Dan, Sam and Uya.</div>
+    <div class="tabs"><a href="#manager" class="btn">Cancel</a><a href="#manager" class="btn danger">Delete loadout</a></div>
+  </section>
+</aside>
+</main>
+<footer>Rename edits the draft. Save applies the new name and tag order to everyone using the loadout.</footer>
+<script src="icons.js"></script>
+<script src="gallery.js"></script>
+<script>document.querySelector('#legend').insertAdjacentHTML('afterbegin',icon('edit'))</script>
+</body>
+</html>
