@@ -1,8 +1,10 @@
-## Validation (agreed with Skippy 2026-12-18; supersedes the draft section below)
+## Validation (agreed with Skippy 2026-12-18, revised after the owner's save proved not loadable on build-host; supersedes the draft section below)
 
-- Claim: an old save opens with every pawn on Custom and tags unchanged; linked pawns, shared edits and Custom restoration survive save/reload.
-- Method: after deploy and the owner's in-game check, the `validator` measures independently on the same owner-save copy: pre-change SHA `cfd2127` (record the baseline: pawns, states, ordered tags, no premade concept) vs `eb5e45e`: (1) load the old save, all pawns Custom, ordered tags/conditions/states identical; (2) create a loadout from a Standard pawn, link others, edit shared once, confirm all linked pawns change and Custom pawns do not; (3) choose Custom on a linked pawn, original tags return; (4) save, reload, links and Custom rows survive. It may reuse owner-check evidence but measures on its own.
-- Target: zero unintended state/Custom changes, links survive reload. Baseline: to be recorded by the validator on `cfd2127`.
+- Claim: an old-format save opens with every pawn on Custom and tags unchanged; linked pawns, shared edits and Custom restoration survive save/reload.
+- Two evidence legs, both measured independently by the `validator`:
+  1. **Core-only test colony on build-host** (Dev quicktest + hand-built pawns, states and tags mirroring the owner's setup). Baseline: build and save the colony on `cfd2127` (no premade concept). On `eb5e45e`: (a) load that old save: all pawns Custom, ordered tags/conditions/states identical; (b) create a loadout from a Standard pawn, link others, edit shared once: all linked pawns change, Custom pawns do not; (c) choose Custom on a linked pawn: original tags return; (d) save and reload: links and Custom rows survive.
+  2. **Game-free check on a COPY of the owner's save** (`The Marry Band of Pirates.rws`; it needs DLCs build-host lacks): XML-level read of the mod's loadout section using the field names the Scribe code writes: no `premade` node, so every pawn loads as Custom; each pawn's ordered rows reference existing tags/states. It cannot prove the real Scribe load or in-game reference resolution (stated); leg 1 covers behaviour.
+- Target: zero unintended state/Custom changes; links survive reload; all owner-save pawns map to Custom with tags unchanged. Baseline: recorded by the validator on `cfd2127`.
 - Then: `review-signoff` re-run narrowly on the Validation gate only.
 
 ### Owner in-game checklist additions
