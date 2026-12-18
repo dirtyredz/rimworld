@@ -1,3 +1,18 @@
+## Chosen scope: APPROVED by owner 2026-12-18 (Needs You: "Build the full mockup version (manager window, Customize a copy)")
+
+Supersedes the trimmed draft below. Behaviour defaults approved: (1) editing a premade updates every pawn using it, by reference with explicit Save and visible user count; (2) Custom restores the pawn's earlier Custom tags; (3) existing saves open all-Custom. All four Owner-asks rows kept.
+
+Build target = the mockups in docs/mockups/layered-premade-loadouts/ (assign, pawn-picker, custom, manager). Slices S1-S7 of the Full Astra draft apply, with these lead trims (kept from the trimmer, none touches an owner ask):
+- S1: do NOT build a general `LoadoutRows` comparison engine; reuse `LoadoutActivation` plus an explicit reorder-requests-recheck. Extract `LoadoutAssignments` only to the extent the single shared mutation path needs it.
+- S2/S3: catalog lives on `LoadoutManager` (collection + ID counter + methods); a separate `PremadeCatalog` file only if LoadoutManager nears ~500 lines. Linked-user lookup by scanning all loadout holders (incl. empty definitions, off-map); no reverse-index subsystem.
+- S3 includes rename, delete (in-use conversion with confirmation), Customize a copy, Save as new, create from pawn (all in the mockups).
+- S4 manager window with staged Save/Cancel as mocked; `AppliedTagList` extraction kept (two editors need it).
+- S6 sortable Loadout column, Manage Loadouts header, Edit on the right edge as mocked.
+- S7 kept as guards plus explicit "Customize a copy" confirmation for linked pawns; CL-import conversion preview and clipboard-lifecycle hardening stay DEFERRED to Docket.
+- Tests: game-free tests for selection/propagation/restore/delete; independent validator ceremony replaced by one owner-save acceptance run + reload (lead decision, matches trimmer). Dispatch in two developer-large phases: Phase 1 = S1-S3 (model, persistence, effects); Phase 2 = S4-S7 (UI).
+
+---
+
 ## Chosen scope (DRAFT, lead 2026-12-18; trimmer report .tmp/loadouts-layer/trim-report.md; awaiting owner OK)
 
 No Owner-asks row (1-4) is narrowed or dropped. Build 3 slices; everything under "Full Astra draft" is reference only.
