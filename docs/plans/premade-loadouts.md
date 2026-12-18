@@ -1,3 +1,29 @@
+## Chosen scope (DRAFT, lead 2026-12-18; trimmer report .tmp/loadouts-layer/trim-report.md; awaiting owner OK)
+
+No Owner-asks row (1-4) is narrowed or dropped. Build 3 slices; everything under "Full Astra draft" is reference only.
+
+| Item | Decision | Why |
+|---|---|---|
+| Slice A: save-local named definitions (id, name, rows) on `LoadoutManager`, nullable `premade` ref on pawn `Loadout`, existing Custom rows kept untouched, effective-rows lookup used by every reader, assignment effects, persistence + old-save-opens-as-Custom | KEPT | Asks 1,2,4; Custom recovery is explicit acceptance |
+| Guards on alternate writers (overview/paste/mass-paint/CL import skip or disable linked pawns; no silent shared mutation) | KEPT (guards only) | Prevent accidental shared/hidden edits; conversions cut |
+| Global tag/state deletion cleans definitions + Custom lists; bill/PawnsWithTags membership stays correct | KEPT | No broken refs |
+| Slice B: pawn editor gets Custom/premade dropdown, "Save as new loadout" from current pawn, explicit "Edit shared (N pawns)" live-edit warning using existing row controls | KEPT | Asks 2,4 |
+| Slice C: "Loadout" column right of States, dropdown + drag-paint reusing the state column's gesture | KEPT | Ask 3 |
+| Basic name validation; focused tests for select/propagate/restore/persistence; owner-save acceptance run + reload | KEPT | Asks 2,4 |
+| PremadeCatalog, LoadoutAssignments, LoadoutRows, AppliedTagList extractions | CUT | Subsystems before need; small methods on existing classes |
+| Standalone manager window, staged Save/Cancel, user roster/counts, source-pawn chooser | CUT | Pawn editor is the single surface |
+| Customize a copy; bulk linked-to-Custom conversion; reverse-index infra | CUT | Not in asks; scan linked pawns (incl. empty defs, off-map) instead |
+| Rename, duplicate, delete in-use loadout; sorting; Manage header; Edit relocation | DEFER (Docket) | Add on real friction. Consequence: no delete/rename in v1 |
+| CL-import conversion preview; clipboard/lifecycle hardening; per-SHA validator ceremony; broad doc sweep | DEFER (Docket) | One owner-save acceptance run suffices; short doc update after build |
+| Mockups | KEPT as planning aid | assign, pawn-picker, custom are in scope; manager.html is reference for later |
+
+### Owner decisions to confirm
+1. Shared edits update every pawn using the loadout (recommended: yes, live, with warning). 2. Custom after a premade restores the pawn's earlier Custom tags (yes). 3. Delete/rename deferred for v1: acceptable, or pull basic rename+delete back in?
+
+---
+
+# Full Astra draft (reference)
+
 ## Owner asks (verbatim)
 
 | # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |
