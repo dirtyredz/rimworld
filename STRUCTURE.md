@@ -10,6 +10,7 @@ RimWorld setup tracker (docs plus owner-approved automation in scripts/mods/): t
   - `build.ps1 [-Mod LayeredLoadouts] [-ModDir <path>]` — Release build into `.tmp/build/<Mod>`, staged package in `.tmp/dist/<Mod>`, read back. From a worktree it finds `mods/` in the main checkout.
   - `deploy.ps1 [-Activate] [-Undo]` — install the staged package into `RimWorld\Mods\<Mod>`; `-Activate` swaps CL for the fork in ModsConfig.xml; `-Undo` restores from `.tmp/backups/<stamp>`. Refuses while the game runs.
   - `test.ps1` — deploy/activate/undo checks on copies of the live ModsConfig.xml (never the live file).
+  - `check-save-compat.ps1 -Save <path> [-Worktree <path>] [-DryRun]` — game-free save-compat check on a COPY of a .rws: runs the mod's env-gated `SaveCompatTests` (reads the loadout section as XML, then the real `LoadoutChoice`/`PawnStates` load logic) and reports whether every pawn maps to Custom with rows unchanged. Cannot prove a real Scribe load.
 - `scripts/build-host/` — build-host desk-control helper for agent-driven in-game tests (runs from anywhere, `-DryRun`, logs to `.tmp/build-host-test/desk.log`, ends OK/FAILED). The agent drives each test; no scenarios or assertions live here.
   - `desk.ps1 -Verb tunnel-start|tunnel-stop|shot|click|key|type|wait|kill-osk|check-prefs` — thin verbs over the desk-control MCP (tunnel with PID tracking, inline screenshots to `.tmp/build-host-test/`).
   - `desk-lib.ps1` — dot-sourced plumbing (tunnel, token via ssh in memory only, JSON-RPC).
