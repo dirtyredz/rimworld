@@ -1,3 +1,15 @@
+## Validation (agreed with Skippy 2026-12-18; supersedes the draft section below)
+
+- Claim: an old save opens with every pawn on Custom and tags unchanged; linked pawns, shared edits and Custom restoration survive save/reload.
+- Method: after deploy and the owner's in-game check, the `validator` measures independently on the same owner-save copy: pre-change SHA `cfd2127` (record the baseline: pawns, states, ordered tags, no premade concept) vs `eb5e45e`: (1) load the old save, all pawns Custom, ordered tags/conditions/states identical; (2) create a loadout from a Standard pawn, link others, edit shared once, confirm all linked pawns change and Custom pawns do not; (3) choose Custom on a linked pawn, original tags return; (4) save, reload, links and Custom rows survive. It may reuse owner-check evidence but measures on its own.
+- Target: zero unintended state/Custom changes, links survive reload. Baseline: to be recorded by the validator on `cfd2127`.
+- Then: `review-signoff` re-run narrowly on the Validation gate only.
+
+### Owner in-game checklist additions
+- Rename a loadout in the manager (Save with a new name) and confirm the Assign column and Edit dialog show the new name for every linked pawn.
+
+---
+
 ## Chosen scope: APPROVED by owner 2026-12-18 (Needs You: "Build the full mockup version (manager window, Customize a copy)")
 
 Supersedes the trimmed draft below. Behaviour defaults approved: (1) editing a premade updates every pawn using it, by reference with explicit Save and visible user count; (2) Custom restores the pawn's earlier Custom tags; (3) existing saves open all-Custom. All four Owner-asks rows kept.
