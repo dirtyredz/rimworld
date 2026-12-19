@@ -5,7 +5,7 @@
   Works on mods/<Mod> (its own git repo). Fetches origin, resolves -Branch, builds the snapshot tree with a temporary index
   (the working tree, the index and -Branch are never touched), and commits it with commit-tree on top of origin/main:
   'Release snapshot of <Branch>@<shortsha>'. Prints the diff stat against origin/main and compares the tree with
-  origin/main^{tree} (MATCH/DIFFER; MATCH means the branch adds nothing new to publish).
+  origin/main^{tree} (MATCH/DIFFER; MATCH means the branch adds nothing new to publish). An explicit -Branch other than main is a verification run: DIFFER ends FAILED (exit 1).
   -DryRun creates no commit and no ref (tree objects may be written to the object store; they are unreachable and harmless).
   Without -DryRun it creates only the local ref refs/heads/release/snapshot. It NEVER pushes: publishing is a separate approved step.
   Runs from anywhere. Log: <repo>\.tmp\logs\publish-snapshot-<stamp>.log. Ends OK or FAILED.
@@ -64,6 +64,7 @@ try {
   Say "snapshot tree $tree; origin/main tree $originTree -> $(if ($tree -eq $originTree) { 'MATCH' } else { 'DIFFER' })"
   Say "diff stat origin/main..snapshot tree:"
   Invoke-Git diff --stat $origin $tree | ForEach-Object { Say "  $_" }
+  if (($PSBoundParameters.ContainsKey('Branch')) -and $Branch -ne 'main' -and $tree -ne $originTree) { throw "verification failed: tree of $Branch differs from origin/main's tree" }
 
   $msg = "Release snapshot of $Branch@$short"
   if ($DryRun) {
