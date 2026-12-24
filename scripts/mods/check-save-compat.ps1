@@ -3,17 +3,20 @@
   Check that an OLD LayeredLoadouts save maps to all-Custom pawn loadouts with tags unchanged under the premade format.
 .DESCRIPTION
   Game-free. Copies -Save into <repo>\.tmp\save-compat\ (the original is only read, never touched), then runs the
-  SkippableFact AnOldSaveCopyLoadsEveryPawnAsCustomWithItsTagsUnchanged in the premade worktree's Tests project with
+  SkippableFact AnOldSaveCopyLoadsEveryPawnAsCustomWithItsTagsUnchanged in the LayeredLoadouts Tests project with
   LL_SAVE_COPY pointing at the copy. The test reads the save at XML level with the names Scribe writes and runs the rows
   through the production LoadoutChoice and PawnStates.
   Proves: no `premade` node anywhere, so every pawn loads Custom; rows load identically to before; unresolved refs listed.
   Cannot prove: a real Scribe load, reference resolution inside the game, defs removed with mods.
-  -DryRun prints what would run and changes nothing. Runs from anywhere. Log: <repo>\.tmp\logs\check-save-compat-<stamp>.log.
+  -DryRun logs the plan without copying the save or running tests. Runs from anywhere.
+  Log: <repo>\.tmp\logs\check-save-compat-<stamp>.log.
   Ends OK or FAILED.
+.PARAMETER Worktree
+  Override the LayeredLoadouts checkout. Defaults to mods\LayeredLoadouts here or in the main checkout.
 #>
 param(
   [Parameter(Mandatory)][string]$Save,
-  [string]$Worktree = '~\projects\.worktrees\LayeredLoadouts\premade-p1',
+  [string]$Worktree,
   [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -25,6 +28,15 @@ function Say($m) { $line = '[{0:HH:mm:ss}] {1}' -f (Get-Date), $m; Write-Host $l
 
 try {
   if (-not (Test-Path $Save)) { throw "Save not found: $Save" }
+  if (-not $Worktree) {
+    $Worktree = Join-Path $repo 'mods\LayeredLoadouts'
+    if (-not (Test-Path $Worktree)) {
+      $common = & git -C $repo rev-parse --path-format=absolute --git-common-dir
+      if ($LASTEXITCODE -eq 0 -and $common) {
+        $Worktree = Join-Path (Split-Path $common) 'mods\LayeredLoadouts'
+      }
+    }
+  }
   $proj = Join-Path $Worktree 'Tests\LayeredLoadouts.Tests.csproj'
   if (-not (Test-Path $proj)) { throw "Tests project not found: $proj" }
   $dir = Join-Path $repo '.tmp\save-compat'
@@ -33,8 +45,8 @@ try {
 
   if ($DryRun) {
     Say "DRYRUN copy '$Save' -> '$copy'"
-    Say "DRYRUN dotnet test $proj -c Release --filter AnOldSaveCopy (LL_SAVE_COPY=$copy)"
-    Say 'OK (dry run, nothing changed)'
+    Say "DRYRUN dotnet test $proj -c Release --filter FullyQualifiedName~SaveCompatTests (LL_SAVE_COPY=$copy)"
+    Say 'OK (dry run, log only)'
     return
   }
 
