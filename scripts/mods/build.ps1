@@ -58,7 +58,9 @@ try {
     if (-not (Test-Path $ref)) { throw "Missing reference $ref" }
     Say "Reference $ref"
   }
-  foreach ($s in $shared) { if (-not (Test-Path (Join-Path $ModDir $s))) { throw "Missing package content $s in $ModDir" } }
+  # LayeredLoadouts must ship all shared content; other mods ship whichever they have.
+  $required = if ($Mod -eq 'LayeredLoadouts') { $shared } else { @('About') }
+  foreach ($s in $required) { if (-not (Test-Path (Join-Path $ModDir $s))) { throw "Missing package content $s in $ModDir" } }
 
   $out = Join-Path $repo ".tmp\build\$Mod"
   $dist = Join-Path $repo ".tmp\dist\$Mod"
@@ -80,11 +82,11 @@ try {
 
   if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
   New-Item -ItemType Directory -Force $dist | Out-Null
-  foreach ($s in $shared) { Copy-Item (Join-Path $ModDir $s) $dist -Recurse }
+  foreach ($s in $shared) { $src = Join-Path $ModDir $s; if (Test-Path $src) { Copy-Item $src $dist -Recurse } }
   $verSrc = Join-Path $ModDir '1.7'
   $verDst = Join-Path $dist '1.7'
   New-Item -ItemType Directory -Force $verDst | Out-Null
-  Get-ChildItem $verSrc | Where-Object { $_.Name -ne 'Assemblies' } | ForEach-Object { Copy-Item $_.FullName $verDst -Recurse }
+  if (Test-Path $verSrc) { Get-ChildItem $verSrc | Where-Object { $_.Name -ne 'Assemblies' } | ForEach-Object { Copy-Item $_.FullName $verDst -Recurse } }
   New-Item -ItemType Directory -Force (Join-Path $verDst 'Assemblies') | Out-Null
   Copy-Item $built (Join-Path $verDst 'Assemblies')
   Say "Staged $dist"
