@@ -29,3 +29,7 @@ b1240b5 installed on build-host 2026-12-25 (backup .tmp/backups/20261225-005912-
 ### 2026-12-25T07:06:24.119Z · open · agent
 
 Owner: remove the eye toggle. Done in BarGroups ec280be (pushed; repo now public). Hidden state = dimmed struck-through name. Build clean, 28 tests, review PASS. Not installed yet; the installed copy is b1240b5.
+
+### 2026-12-25T07:35:11.443Z · open · agent
+
+ec280be (no eye toggle) installed on build-host (backup .tmp/backups/20261225-013501-590). Awaiting owner in-game check.
