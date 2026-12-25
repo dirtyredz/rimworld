@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bar Groups — Edit group</title>
+<link rel="stylesheet" href="style.css">
+<main class="edit-screen"></main>
+<script src="strip.js"></script>
+<script>
+document.querySelector('main').innerHTML = ` ${bar()}
+  <div class="edit">
+    <menu>
+      <div>Hide group</div>
+      <div>Add selected (2)</div>
+      <div>Remove selected (1)</div>
+      <div class="focus">Edit group…</div>
+      <div>Delete group</div>
+    </menu>
+    <div class="panel">
+      <h1>Edit group</h1><span class="close">×</span>
+      <div class="row">
+        <div style="width:370px"><h2 style="margin-top:0">Group name</h2><div class="field">Guard</div></div>
+        ${group('Guard','Swords',0)}
+      </div>
+      <h2>Icon</h2>
+      <div class="grid">${Object.keys(marks).map(key=>tile(key,key==='Swords'?0:null)).join('')}</div>
+      <div class="initial"><b>G</b> Use name initial</div>
+      <h2>Colour</h2>
+      <div class="grid">${colours.map((c,i)=>'<div class="swatch '+(i?'':'selected')+'" style="--paint:'+c+'"></div>').join('')}</div>
+      <div class="actions"><button>Cancel</button><button>Save</button></div>
+    </div>
+  </div>`
+</script>
+<script src="map.js"></script>
+</html>

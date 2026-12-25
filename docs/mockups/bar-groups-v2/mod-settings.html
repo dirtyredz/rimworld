@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bar Groups — Mod settings</title>
+<link rel="stylesheet" href="style.css">
+<main class="window"></main>
+<script src="strip.js"></script>
+<script>
+document.querySelector('main').innerHTML = `
+  <div class="panel settings">
+    <h1>Mod settings — Bar Groups</h1><span class="close">×</span>
+    <div class="row"><h2>Group button size</h2><span>150% &nbsp; <small>72 × 72 px</small></span></div>
+    <small>Scales group buttons and the + button relative to colonist portraits.</small>
+    <div class="track"></div>
+    <div class="row"><small>100% (default)</small><small>200%</small></div>
+    <h2>Live preview</h2>
+    <div class="preview">${bar(72,3)}</div>
+    <div class="actions"><button>Reset to 100%</button><button>Close</button></div>
+  </div>`
+</script>
+<script src="map.js"></script>
+</html>
