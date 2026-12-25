@@ -20,6 +20,7 @@ RimWorld setup tracker (docs plus owner-approved automation in scripts/mods/): t
 - `docs/plans/` — plans (e.g. `loadout-mod-research.md`, `loadout-fork.md`).
 - `docs/mockups/layered-loadouts-v2` — owner-approved UI mockups for the mod.
 - `docs/mockups/layered-premade-loadouts/` — UI mockups for premade loadouts.
+- `docs/mockups/bar-groups-v2/` — UI mockups for Bar Groups v2 (dk-b4b4d0dd).
 - `.tmp/` — scratch (gitignored): raw research, `mods.csv`, audit build script; script output in `build/`, `dist/`, `backups/`, `logs/`, `test/`.
 
 Last full review: none.
