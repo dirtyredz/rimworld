@@ -7,3 +7,4 @@
 - 2026-12-16: No save compatibility with Compositable Loadouts (declared incompatible); a one-way, read-only import (S9) maps CL tags, states and pawn rows instead.
 - 2026-12-16: Mod csproj targets net8.0 against the `Microsoft.NETCore.App.Ref` 10.0 pack, because only SDK 8 is installed and the game runs .NET 10.
 - 2026-12-16: UI follows the owner-approved v2 mockups (`.tmp/mockups/v2`); UI slices routed to Astra (visual).
+- 2026-12-24: Bar Groups button size is a global mod setting; group name, icon, colour, membership and visibility stay per save. Never smaller than a portrait (owner, dk-b4b4d0dd).

@@ -2,7 +2,7 @@
 id: dk-b4b4d0dd
 type: feature
 created: 2026-12-24
-status: wip
+status: done
 since: 2026-12-24
 area: mods
 priority: P1
