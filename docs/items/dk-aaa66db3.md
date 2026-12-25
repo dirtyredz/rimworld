@@ -2,7 +2,7 @@
 id: dk-aaa66db3
 type: bug
 created: 2026-12-25
-status: todo
+status: done
 since: 2026-12-25
 area: mods
 priority: P1
@@ -33,3 +33,7 @@ Owner: remove the eye toggle. Done in BarGroups ec280be (pushed; repo now public
 ### 2026-12-25T07:35:11.443Z · open · agent
 
 ec280be (no eye toggle) installed on build-host (backup .tmp/backups/20261225-013501-590). Awaiting owner in-game check.
+
+### 2026-12-25T16:54:36.741Z · open · agent
+
+Owner checked in game 2026-12-25 via Mailbox: All good (ec280be).

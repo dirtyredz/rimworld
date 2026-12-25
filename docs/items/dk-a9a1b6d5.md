@@ -2,8 +2,8 @@
 id: dk-a9a1b6d5
 type: bug
 created: 2026-12-24
-status: todo
-since: 2026-12-24
+status: done
+since: 2026-12-25
 area: mods
 priority: P2
 rank: zy
