@@ -21,3 +21,7 @@ Owner report 2026-12-25, verbatim: "rimworld icons are changeing size and backgr
 ### 2026-12-25T06:55:39.121Z · open · agent
 
 Fixed in BarGroups b1240b5 (local main, not pushed or installed). Build clean, 28 tests pass, review PASS. No dim on hidden tiles. Awaiting owner in-game check after install.
+
+### 2026-12-25T06:59:19.597Z · open · agent
+
+b1240b5 installed on build-host 2026-12-25 (backup .tmp/backups/20261225-005912-192). Awaiting owner in-game check.
