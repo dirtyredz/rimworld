@@ -25,3 +25,7 @@ Fixed in BarGroups b1240b5 (local main, not pushed or installed). Build clean, 2
 ### 2026-12-25T06:59:19.597Z · open · agent
 
 b1240b5 installed on build-host 2026-12-25 (backup .tmp/backups/20261225-005912-192). Awaiting owner in-game check.
+
+### 2026-12-25T07:06:24.119Z · open · agent
+
+Owner: remove the eye toggle. Done in BarGroups ec280be (pushed; repo now public). Hidden state = dimmed struck-through name. Build clean, 28 tests, review PASS. Not installed yet; the installed copy is b1240b5.
